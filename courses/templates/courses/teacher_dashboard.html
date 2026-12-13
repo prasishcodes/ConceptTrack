@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ConceptTrack — Teacher Dashboard</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background: #fff; border-bottom: 1px solid #e2e8f0; }
+    main { max-width: 1000px; margin: 2rem auto; padding: 0 1.5rem; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.25rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>ConceptTrack — Teacher</strong>
+    <span>{{ request.user.username }}</span>
+  </header>
+  <main>
+    <div class="card">
+      <h1>Teacher Dashboard</h1>
+      <p>Assigned Subjects: {{ subjects|length }} | Tagged Concepts: {{ concepts|length }}</p>
+    </div>
+    <div class="card">
+      <h2>Concepts</h2>
+      <ul>
+        {% for concept in concepts %}
+          <li><strong>{{ concept.name }}</strong> ({{ concept.subject.name }})</li>
+        {% empty %}
+          <li>No concepts assigned yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </main>
+</body>
+</html>
