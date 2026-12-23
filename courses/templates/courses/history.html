@@ -1,0 +1,14 @@
+{% extends "courses/app.html" %}
+{% load concepts %}
+{% block title %}{{ concept.name }} history{% endblock %}
+{% block main %}
+<div class="head"><div><h1>{{ concept.name }} over time</h1><p>{% if students is None %}Your scores{% elif student %}{{ student }}{% else %}Class average{% endif %}{% if snapshot %}, {{ snapshot.get_trend_display|lower }}{% endif %}</p></div>
+{% if students is not None %}<form method="get" class="inline"><label class="sr" for="student">Student</label><select id="student" name="student" onchange="this.form.submit()"><option value="">Class average</option>{% for s in students %}<option value="{{ s.pk }}"{% if s == student %} selected{% endif %}>{{ s }}</option>{% endfor %}</select><noscript><button class="plain">Show</button></noscript></form>{% else %}<a class="btn plain" href="{% url 'courses:student_concept_detail' concept.pk %}">Back to concept</a>{% endif %}</div>
+<div class="stack">
+{% if points %}<section class="card"><div class="chart"><canvas id="chart" data-kind="history" role="img" aria-label="Score over time, listed in the table below"></canvas></div></section>{% endif %}
+<div class="cols">
+  <section class="card"><h2>What happened</h2><ul class="rows">{% for e in events %}<li><div class="split"><h3>{{ e.text }}</h3><span class="small muted">{{ e.at|date:"j M Y" }}</span></div><p class="soft">{{ e.detail }}</p><p class="small muted">{{ e.kind }}</p></li>{% empty %}<li class="empty">No interventions or flagged misconceptions yet</li>{% endfor %}</ul></section>
+  <section class="card scroll"><h2>Scores</h2><table><thead><tr><th>Date</th><th class="n">Score</th></tr></thead><tbody>{% for at, score in points %}<tr><td>{{ at|date:"j M Y" }}</td><td class="n">{{ score|pct }}</td></tr>{% empty %}<tr><td colspan="2" class="empty">No attempts yet</td></tr>{% endfor %}</tbody></table></section>
+</div></div>
+{% endblock %}
+{% block scripts %}{% if points %}{% include "courses/_chart.html" %}{% endif %}{% endblock %}

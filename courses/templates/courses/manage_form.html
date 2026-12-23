@@ -1,0 +1,12 @@
+{% extends "courses/app.html" %}
+{% block title %}{% if instance %}Edit{% else %}Add{% endif %} {{ name }}{% endblock %}
+{% block main %}
+<div class="head"><div><h1>{% if instance %}Edit{% else %}Add{% endif %} {{ name }}</h1>{% if subject %}<p>{{ subject.name }}</p>{% endif %}</div><a class="btn plain" href="{{ back }}">Back to list</a></div>
+<div class="stack">
+<form method="post" enctype="multipart/form-data" class="card fields">{% csrf_token %}{{ form.as_div }}
+{% if options %}{{ options.management_form }}<fieldset><legend>Answer options</legend><p class="helptext">Mark one as correct. Tag a wrong option with the misconception that leads to it.</p>{{ options.non_form_errors }}
+<div class="scroll"><table><thead><tr><th>Option</th><th>Correct</th><th>Misconception</th><th>Remove</th></tr></thead><tbody>{% for o in options %}<tr><td>{{ o.id }}{{ o.text.errors }}<label class="sr" for="{{ o.text.id_for_label }}">Option {{ forloop.counter }}</label>{{ o.text }}</td><td><label class="sr" for="{{ o.is_correct.id_for_label }}">Option {{ forloop.counter }} is correct</label>{{ o.is_correct }}</td><td>{{ o.misconception.errors }}<label class="sr" for="{{ o.misconception.id_for_label }}">Misconception behind option {{ forloop.counter }}</label>{{ o.misconception }}</td><td>{% if o.instance.pk %}<label class="sr" for="{{ o.DELETE.id_for_label }}">Remove option {{ forloop.counter }}</label>{{ o.DELETE }}{% endif %}</td></tr>{% endfor %}</tbody></table></div></fieldset>{% endif %}
+<div class="actions"><button>Save</button></div></form>
+{% if instance %}<form method="post" action="{% url 'courses:manage_delete' kind instance.pk %}{% if subject %}?subject={{ subject.pk }}{% endif %}" onsubmit="return confirm('Delete this {{ name|escapejs }}? Everything recorded against it, such as student answers, is deleted too. This cannot be undone.')">{% csrf_token %}<button class="danger">Delete {{ name }}</button></form>{% endif %}
+</div>
+{% endblock %}

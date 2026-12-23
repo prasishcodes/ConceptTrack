@@ -1,0 +1,10 @@
+{% extends "courses/app.html" %}
+{% load concepts %}
+{% block title %}{{ attempt.exam.title }}{% endblock %}
+{% block main %}
+<div class="head"><div><h1>{{ attempt.score|pct }} overall</h1><p>{{ attempt.exam.title }}, submitted {{ attempt.submitted_at|date:"j M Y, H:i" }}{% if attempt.is_late %}, late{% endif %}</p></div></div>
+<div class="stack">
+<section class="card"><h2>By concept</h2><ul class="rows">{% for r in results %}<li><div class="split"><a href="{% url 'courses:student_concept_detail' r.concept.pk %}">{{ r.concept.name }}</a><span class="num">{{ r.score|pct }}</span></div><div style="margin-top:4px">{% include "courses/_bar.html" with value=r.score band=r.band %}</div></li>{% endfor %}</ul></section>
+<section class="card"><h2>Your answers</h2>{% if answers is None %}<p class="soft">Answers appear once the exam closes on {{ attempt.exam.closes_at|date:"j M, H:i" }}</p>{% else %}{% include "courses/_answers.html" %}{% endif %}</section>
+</div>
+{% endblock %}

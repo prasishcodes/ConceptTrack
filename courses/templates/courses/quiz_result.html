@@ -1,0 +1,12 @@
+{% extends "courses/app.html" %}
+{% load concepts %}
+{% block title %}Quiz result{% endblock %}
+{% block main %}
+<div class="head"><div><h1>{{ correct }} of {{ answers|length }} correct</h1><p>{{ attempt.concept.name }}, {% if attempt.is_post_intervention %}follow-up quiz{% else %}{{ attempt.get_difficulty_display|lower }} quiz{% endif %} on {{ attempt.submitted_at|date:"j M Y" }}</p></div>
+  <div class="actions"><a class="btn plain" href="{% url 'courses:student_concept_detail' attempt.concept_id %}">Back to concept</a><a class="btn" href="{% url 'courses:quiz' attempt.concept_id %}">Next quiz, {{ level|lower }}</a></div></div>
+<div class="stack">
+  {% if improvement %}<section class="card"><h2>Before and after the clarification</h2><div class="split">{% include "courses/_rail.html" with before=improvement.before_score after=improvement.after_score %}<span>{{ improvement.score_delta|points }}</span></div></section>{% endif %}
+  {% if recurring %}<section class="card"><h2>A misconception to clear up</h2>{% for m, n in recurring %}<h3>{{ m.label }}</h3><p class="soft">{{ m.description }}</p>{% endfor %}<p>{% if material %}<a href="{% url 'courses:slides' material.pk %}">Reread {{ material.title }}</a> or {% endif %}<a href="{% url 'courses:assistant' attempt.concept_id %}">ask the assistant</a></p></section>{% endif %}
+  <section class="card">{% include "courses/_answers.html" %}</section>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "courses/base.html" %}
+{% load concepts %}
+{% block body %}
+<div class="shell">
+  <aside class="side">
+    <input class="menu-toggle" type="checkbox" id="menu" aria-label="Show menu">
+    <div class="bar-top">{% include "courses/_brand.html" %}<label class="menu-button" for="menu">Menu</label></div>
+    <div class="links">
+    <nav aria-label="Main">
+      <a href="{% url 'courses:dashboard' %}" {% here 'dashboard' %}>Overview</a>
+      {% with q=subject.pk|default:"" %}
+      {% if user.role == "student" %}
+        <a href="{% url 'courses:record' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'record' %}>Subject record</a>
+        <a href="{% url 'courses:exams' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'exams' 'exam_take' 'exam_result' %}>Exams</a>
+        <a href="{% url 'courses:assignments' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'assignments' 'assignment_detail' %}>Assignments</a>
+        <a href="{% url 'courses:announcements' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'announcements' %}>Announcements</a>
+        <div class="group">Your teacher</div>
+        <a href="{% url 'courses:inbox' %}" {% here 'inbox' 'conversation' %}>Messages{% if unread_messages %}<span class="num small">{{ unread_messages }}</span>{% endif %}</a>
+        <a href="{% url 'courses:appointments' %}" {% here 'appointments' %}>Appointments</a>
+      {% elif user.role == "teacher" or user.role == "admin" %}
+        <a href="{% url 'courses:teacher_confusion_map' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'teacher_confusion_map' 'concept_report' 'concept_history' %}>Confusion map</a>
+        <a href="{% url 'courses:effects_report' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'effects_report' %}>Effects report</a>
+        <a href="{% url 'courses:students' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'students' 'student_record' %}>Students</a>
+        <a href="{% url 'courses:attendance' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'attendance' %}>Attendance</a>
+        {% if user.role == "teacher" %}
+        <a href="{% url 'courses:inbox' %}" {% here 'inbox' 'conversation' %}>Messages{% if unread_messages %}<span class="num small">{{ unread_messages }}</span>{% endif %}</a>
+        <a href="{% url 'courses:appointments' %}" {% here 'appointments' %}>Appointments</a>
+        {% endif %}
+        <div class="group">Course content</div>
+        <a href="{% url 'courses:manage' 'concepts' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'manage:concepts' 'manage_new:concepts' 'manage_edit:concepts' %}>Concepts</a>
+        <a href="{% url 'courses:manage' 'questions' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'manage:questions' 'manage_new:questions' 'manage_edit:questions' %}>Questions</a>
+        <a href="{% url 'courses:manage' 'misconceptions' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'manage:misconceptions' 'manage_new:misconceptions' 'manage_edit:misconceptions' %}>Misconceptions</a>
+        <a href="{% url 'courses:manage' 'materials' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'manage:materials' 'manage_new:materials' 'manage_edit:materials' %}>Lecture materials</a>
+        <a href="{% url 'courses:manage' 'exams' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'manage:exams' 'manage_new:exams' 'manage_edit:exams' 'exam_overview' %}>Exams</a>
+        <a href="{% url 'courses:manage' 'assignments' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'manage:assignments' 'manage_new:assignments' 'manage_edit:assignments' 'grade_assignment' %}>Assignments</a>
+        <a href="{% url 'courses:manage' 'announcements' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'manage:announcements' 'manage_new:announcements' 'manage_edit:announcements' %}>Announcements</a>
+        {% if user.role == "admin" %}
+        <div class="group">Administration</div>
+        <a href="{% url 'courses:manage' 'subjects' %}" {% here 'manage:subjects' 'manage_new:subjects' 'manage_edit:subjects' %}>Subjects and teachers</a>
+        <a href="{% url 'courses:manage' 'groups' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'manage:groups' 'manage_new:groups' 'manage_edit:groups' %}>Groups and mentors</a>
+        <a href="{% url 'courses:manage' 'enrolments' %}{% if q %}?subject={{ q }}{% endif %}" {% here 'manage:enrolments' 'manage_new:enrolments' 'manage_edit:enrolments' %}>Enrolments</a>
+        {% if guardian_portal %}<a href="{% url 'courses:manage' 'guardians' %}" {% here 'manage:guardians' 'manage_new:guardians' 'manage_edit:guardians' %}>Guardians</a>{% endif %}
+        <a href="{% url 'admin:accounts_user_changelist' %}">User accounts</a>
+        {% endif %}
+      {% endif %}
+      {% endwith %}
+    </nav>
+    <div class="who">
+      {{ user }}<br>
+      <span class="muted">{{ user.get_role_display }}</span> · <a href="{% url 'password_change' %}">Password</a> ·
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link small">Sign out</button></form>
+    </div>
+    </div>
+  </aside>
+  <main class="main">
+    {% if messages %}<ul class="notes" role="status">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block main %}{% endblock %}
+  </main>
+</div>
+{% block scripts %}{% endblock %}
+{% endblock %}

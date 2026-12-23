@@ -1,0 +1,6 @@
+{% extends "courses/app.html" %}
+{% block title %}Announcements{% endblock %}
+{% block main %}
+<div class="head"><h1>Announcements</h1><div class="actions">{% include "courses/_subject_picker.html" %}{% if can_post %}<a class="btn" href="{% url 'courses:manage_new' 'announcements' %}?subject={{ subject.pk }}">Post</a>{% endif %}</div></div>
+<section class="card"><ul class="rows">{% for a in announcements %}<li><h2>{{ a.title }}</h2><p class="prose">{{ a.body }}</p><p class="small muted">{{ a.author|default:"Former teacher" }}, {{ a.created_at|date:"j M Y" }}</p></li>{% empty %}<li class="empty">Nothing posted yet</li>{% endfor %}</ul></section>
+{% endblock %}

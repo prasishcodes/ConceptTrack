@@ -1,0 +1,13 @@
+{% extends "courses/app.html" %}
+{% load concepts %}
+{% block title %}Subject record{% endblock %}
+{% block main %}
+<div class="head"><div><h1>{% if user == student %}Subject record{% else %}{{ student }}{% endif %}</h1><p>{{ subject.name }}</p></div>{% if user == student %}{% include "courses/_subject_picker.html" %}{% endif %}</div>
+{% if subject %}<div class="stack">
+<dl class="stats"><div><dt>Concept understanding</dt><dd>{{ record.concepts|pct }}</dd></div><div><dt>Exams</dt><dd>{{ record.exams|pct }}</dd></div><div><dt>Assignments</dt><dd>{{ record.assignments|pct }}</dd></div><div><dt>Overall, average of the three</dt><dd>{{ record.overall|pct }}</dd></div><div><dt>Attendance</dt><dd>{{ attendance|pct }}</dd></div></dl>
+<section class="card"><h2>Concept map</h2>{% include "courses/_map.html" %}</section>
+<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+<section class="card scroll"><h2>Exams</h2><table><tbody>{% for a in exam_attempts %}<tr><td>{{ a.exam.title }}{% if a.is_late %} <span class="tag moderate">Late</span>{% endif %}</td><td class="n">{{ a.score|pct }}</td></tr>{% empty %}<tr><td class="empty">No exams taken</td></tr>{% endfor %}</tbody></table></section>
+<section class="card scroll"><h2>Assignments</h2><table><tbody>{% for s in submissions %}<tr><td>{{ s.assignment.title }}</td><td class="n">{% if s.marks is None %}Not marked{% else %}{{ s.percent|pct }}{% endif %}</td></tr>{% empty %}<tr><td class="empty">Nothing submitted</td></tr>{% endfor %}</tbody></table></section></div>
+</div>{% else %}<p class="empty">You are not enrolled in a subject yet</p>{% endif %}
+{% endblock %}

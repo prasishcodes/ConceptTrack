@@ -1,0 +1,9 @@
+{% extends "courses/app.html" %}
+{% block title %}{{ person }}{% endblock %}
+{% block main %}
+<div class="head"><div><h1>{{ person }}</h1><p>{{ subject.name }}</p></div><a class="btn plain" href="{% url 'courses:inbox' %}">All messages</a></div>
+<div class="stack">
+{% for m in thread %}<div class="bubble{% if m.sender == user %} mine{% endif %}">{% if m.concept %}<p class="small muted" style="margin:0 0 4px">About {{ m.concept.name }}</p>{% endif %}<p class="prose">{{ m.body }}</p><p class="small muted">{{ m.sender }}, {{ m.sent_at|date:"j M, H:i" }}</p></div>{% empty %}<p class="empty">No messages yet</p>{% endfor %}
+<form method="post" class="card fields">{% csrf_token %}{{ form.as_div }}<div class="actions"><button>Send</button></div></form>
+</div>
+{% endblock %}

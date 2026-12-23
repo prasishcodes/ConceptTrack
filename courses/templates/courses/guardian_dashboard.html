@@ -1,0 +1,11 @@
+{% extends "courses/app.html" %}
+{% load concepts %}
+{% block title %}Overview{% endblock %}
+{% block main %}
+<div class="head"><div><h1>Progress overview</h1><p>Attendance and overall progress only. Concept results and messages stay between student and teacher.</p></div></div>
+<div class="stack">{% for c in children %}
+  <section class="card scroll"><h2>{{ c.student }}</h2><table><thead><tr><th>Subject</th><th class="n">Attendance</th><th class="n">Overall progress</th></tr></thead><tbody>
+  {% for s in c.subjects %}<tr><td>{{ s.subject.name }}</td><td class="n">{{ s.attendance|pct }}</td><td class="n">{{ s.overall|pct }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">Not enrolled in a subject</td></tr>{% endfor %}
+  </tbody></table></section>
+{% empty %}<p class="empty">No student is linked to your account yet. The institution sets this up.</p>{% endfor %}</div>
+{% endblock %}

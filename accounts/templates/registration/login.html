@@ -1,27 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ConceptTrack — Sign In</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; display: grid; place-items: center; min-height: 100vh; }
-    .card { width: 100%; max-width: 380px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.75rem; }
-    h1 { margin: 0 0 1rem; font-size: 1.35rem; }
-    p { margin: 0 0 1rem; }
-    label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
-    input { width: 100%; box-sizing: border-box; padding: 0.55rem 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; }
-    button { width: 100%; padding: 0.65rem 1rem; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>Sign in to ConceptTrack</h1>
-    <form method="post">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit">Sign In</button>
-    </form>
-  </div>
-</body>
-</html>
+{% extends "courses/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body %}<main class="gate">{% include "courses/_brand.html" %}<div class="card"><h1>Sign in</h1><form method="post" class="fields">{% csrf_token %}{{ form.as_div }}<input type="hidden" name="next" value="{{ next }}"><div class="actions"><button>Sign in</button></div></form></div><p class="small muted">Accounts are created by your administrator</p></main>{% endblock %}

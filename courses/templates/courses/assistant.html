@@ -1,0 +1,15 @@
+{% extends "courses/app.html" %}
+{% block title %}Study assistant{% endblock %}
+{% block main %}
+<div class="head"><div><h1>Study assistant</h1><p>{{ concept.name }}. It gives hints and examples, not final answers, and it can be wrong. Your teacher can read the questions.</p></div><a class="btn plain" href="{% url 'courses:student_concept_detail' concept.pk %}">Back to concept</a></div>
+<div class="stack">
+{% if flagged %}<p class="small soft">It knows you have been mixing up: {% for m, n in flagged %}{{ m.label }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{% for e in exchanges %}
+  <div class="bubble mine"><p class="prose">{{ e.question }}</p></div>
+  <div class="bubble"{% if forloop.last %} id="latest"{% endif %}><p class="prose">{{ e.answer }}</p></div>
+  {% url 'courses:rate_answer' e.pk as action %}{% include "courses/_stars.html" with id=e.pk stars=e.stars comment=e.comment %}
+{% endfor %}
+{% if locked %}<p class="notice">{{ locked }}</p>{% else %}
+<form method="post" class="card fields" onsubmit="this.querySelector('button').disabled = true">{% csrf_token %}<div><label for="question">Your question</label><textarea id="question" name="question" rows="3" maxlength="2000" required>{{ question }}</textarea></div><div class="actions"><button>Ask</button></div></form>{% endif %}
+</div>
+{% endblock %}

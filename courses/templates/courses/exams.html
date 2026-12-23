@@ -1,0 +1,9 @@
+{% extends "courses/app.html" %}
+{% load concepts %}
+{% block title %}Exams{% endblock %}
+{% block main %}
+<div class="head"><h1>Exams</h1>{% include "courses/_subject_picker.html" %}</div>
+<section class="card scroll"><table><thead><tr><th>Exam</th><th>Opens</th><th>Closes</th><th class="n">Minutes</th><th class="n">Result</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.exam.title }}</td><td>{{ r.exam.opens_at|date:"j M Y, H:i" }}</td><td>{{ r.exam.closes_at|date:"j M Y, H:i" }}</td><td class="n">{{ r.exam.duration_minutes }}</td><td class="n">{% if r.attempt.submitted_at %}<a href="{% url 'courses:exam_result' r.exam.pk %}">{{ r.attempt.score|pct }}</a>{% elif r.attempt %}<a href="{% url 'courses:exam_take' r.exam.pk %}">Continue</a>{% elif r.exam.is_open %}<a href="{% url 'courses:exam_take' r.exam.pk %}">Start</a>{% elif r.exam.is_closed %}Missed{% else %}Not open{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="empty">No exams scheduled</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}

@@ -1,0 +1,7 @@
+<form method="post" action="{{ action }}" class="inline">{% csrf_token %}
+  <label class="sr" for="stars-{{ id }}">Rating</label>
+  <select id="stars-{{ id }}" name="stars" required><option value="">Rate it</option>{% for n in "54321" %}<option value="{{ n }}"{% if stars|stringformat:"s" == n %} selected{% endif %}>{{ n }} of 5</option>{% endfor %}</select>
+  <label class="sr" for="comment-{{ id }}">Comment</label>
+  <input id="comment-{{ id }}" name="comment" maxlength="255" placeholder="Comment, optional" value="{{ comment|default:'' }}">
+  <button class="plain">Save rating</button>
+</form>

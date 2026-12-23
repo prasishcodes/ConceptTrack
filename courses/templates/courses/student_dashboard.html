@@ -1,35 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>ConceptTrack — Student Dashboard</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background: #fff; border-bottom: 1px solid #e2e8f0; }
-    main { max-width: 1000px; margin: 2rem auto; padding: 0 1.5rem; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.25rem; }
-  </style>
-</head>
-<body>
-  <header>
-    <strong>ConceptTrack — Student</strong>
-    <span>{{ request.user.username }}</span>
-  </header>
-  <main>
-    <div class="card">
-      <h1>Student Concept Hub</h1>
-      <p>Enrolled Subjects: {{ enrolments|length }} | Concepts: {{ concepts|length }}</p>
-    </div>
-    <div class="card">
-      <h2>Concepts</h2>
-      <ul>
-        {% for concept in concepts %}
-          <li><strong>{{ concept.name }}</strong></li>
-        {% empty %}
-          <li>No enrolled concepts yet.</li>
-        {% endfor %}
-      </ul>
-    </div>
-  </main>
-</body>
-</html>
+{% extends "courses/app.html" %}
+{% load concepts %}
+{% block title %}Overview{% endblock %}
+{% block main %}
+<div class="head"><div><h1>{{ subject.name|default:"No subject yet" }}</h1>{% if subject.teacher %}<p>Taught by {{ subject.teacher }}</p>{% endif %}</div>{% include "courses/_subject_picker.html" %}</div>
+{% if not subject %}<p class="empty">An administrator still has to enrol you in a subject.</p>{% else %}
+<div class="stack">
+  {% for f in followups %}
+  <div class="notice split"><span>{{ f.teacher }} went over <strong>{{ f.concept.name }}</strong>. The follow-up quiz shows whether it helped.</span><a class="btn" href="{% url 'courses:followup_quiz' f.pk %}">Take follow-up quiz</a></div>
+  {% endfor %}
+  <section class="card"><div class="title"><h2>Concept map</h2><span class="small muted arrow-note">Arrows run from a concept to the ones that build on it</span></div>{% include "courses/_map.html" %}</section>
+  <div class="cols">
+    <section class="card"><div class="title"><h2>Announcements</h2><a class="small" href="{% url 'courses:announcements' %}?subject={{ subject.pk }}">All announcements</a></div>
+      <ul class="rows">{% for a in announcements %}<li><h3>{{ a.title }}</h3><p class="soft prose">{{ a.body|truncatewords:40 }}</p><p class="small muted">{{ a.created_at|date:"j M Y" }}</p></li>{% empty %}<li class="empty">Nothing posted yet</li>{% endfor %}</ul></section>
+    <section class="card"><h2>Coming up</h2>
+      <ul class="rows">
+        {% for e in exams %}<li><a href="{% url 'courses:exam_take' e.pk %}">{{ e.title }}</a><p class="small muted">Exam, {% if e.is_open %}open until {{ e.closes_at|date:"j M, H:i" }}{% else %}opens {{ e.opens_at|date:"j M, H:i" }}{% endif %}</p></li>{% endfor %}
+        {% for a in assignments %}<li><a href="{% url 'courses:assignment_detail' a.pk %}">{{ a.title }}</a><p class="small muted">Assignment, due {{ a.due_at|date:"j M, H:i" }}</p></li>{% endfor %}
+        {% for a in appointments %}<li><a href="{% url 'courses:appointments' %}">{{ a.concept.name }} with {{ a.teacher }}</a><p class="small muted">{{ a.get_status_display }}, {{ a.starts_at|date:"j M, H:i" }}</p></li>{% endfor %}
+        {% if not exams and not assignments and not appointments %}<li class="empty">Nothing due</li>{% endif %}
+      </ul></section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
