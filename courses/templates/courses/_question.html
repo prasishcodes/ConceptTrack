@@ -1,0 +1,1 @@
+<fieldset class="question"><legend>{{ number }}. {{ q.prompt }}</legend>{% for o in q.shuffled %}<label class="choice"><input type="radio" name="question_{{ q.pk }}" value="{{ o.pk }}"{% if required %} required{% endif %}><span>{{ o.text }}</span></label>{% endfor %}</fieldset>

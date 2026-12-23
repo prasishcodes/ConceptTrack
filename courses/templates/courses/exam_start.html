@@ -1,0 +1,8 @@
+{% extends "courses/app.html" %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block main %}
+<div class="head"><div><h1>{{ exam.title }}</h1><p>{{ count }} question{{ count|pluralize }}, {{ exam.duration_minutes }} minutes, open {{ exam.opens_at|date:"j M, H:i" }} to {{ exam.closes_at|date:"j M, H:i" }}</p></div></div>
+<section class="card">{% if exam.instructions %}<p class="prose">{{ exam.instructions }}</p>{% endif %}
+{% if exam.is_open %}<p>You get one attempt. The clock starts when you press start and keeps running if you close the page. The study assistant is off until you submit.</p>
+<form method="post">{% csrf_token %}<button name="action" value="start">Start exam</button></form>{% else %}<p class="empty">This exam is not open</p>{% endif %}</section>
+{% endblock %}

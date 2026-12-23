@@ -1,0 +1,4 @@
+{% for a in answers %}<div class="question"><p class="prompt">{{ forloop.counter }}. {{ a.question.prompt }}</p>
+  <p><span class="tag {% if a.is_correct %}low{% else %}high{% endif %}">{% if a.is_correct %}Correct{% else %}Incorrect{% endif %}</span> {{ a.selected_option.text|default:"No answer" }}</p>
+  {% if not a.is_correct %}{% for o in a.question.options.all %}{% if o.is_correct %}<p class="soft" style="margin-top:8px">Correct answer: {{ o.text }}</p>{% endif %}{% endfor %}
+  {% if a.selected_option.misconception %}<p class="soft" style="margin-top:8px">{{ a.selected_option.misconception.label }}. {{ a.selected_option.misconception.description }}</p>{% endif %}{% endif %}</div>{% endfor %}

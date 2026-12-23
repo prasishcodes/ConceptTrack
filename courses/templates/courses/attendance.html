@@ -1,0 +1,7 @@
+{% extends "courses/app.html" %}
+{% block title %}Attendance{% endblock %}
+{% block main %}
+<div class="head"><div><h1>Attendance</h1><p>{% if saved %}Saved{% else %}Not taken yet{% endif %} for {{ date|date:"j M Y" }}</p></div>
+<form method="get" class="inline"><label class="sr" for="subject">Subject</label><select id="subject" name="subject">{% for s in all_subjects %}<option value="{{ s.pk }}"{% if s == subject %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select><label class="sr" for="date">Date</label><input type="date" id="date" name="date" value="{{ date|date:'Y-m-d' }}"><button class="plain">Show</button></form></div>
+{% if rows %}<form method="post" class="card">{% csrf_token %}<h2>Present</h2><ul class="rows">{% for r in rows %}<li><label class="choice"><input type="checkbox" name="present" value="{{ r.student.pk }}"{% if r.present %} checked{% endif %}>{{ r.student }}</label></li>{% endfor %}</ul><div class="actions" style="margin-top:16px"><button>Save attendance</button></div></form>{% else %}<p class="empty">Nobody enrolled yet</p>{% endif %}
+{% endblock %}

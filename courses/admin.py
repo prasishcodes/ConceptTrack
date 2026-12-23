@@ -1,41 +1,5 @@
+from django.apps import apps
 from django.contrib import admin
-from .models import (
-    AnswerOption,
-    Concept,
-    ConceptPrerequisite,
-    ConceptScoreSnapshot,
-    ConfusionFlag,
-    Enrolment,
-    ImprovementRecord,
-    Intervention,
-    InterventionRating,
-    LectureMaterial,
-    Misconception,
-    Question,
-    QuizAnswer,
-    QuizAttempt,
-    SlidePromptLog,
-    StudentGroup,
-    Subject,
-)
 
-for model in [
-    Subject,
-    StudentGroup,
-    Enrolment,
-    Concept,
-    ConceptPrerequisite,
-    LectureMaterial,
-    SlidePromptLog,
-    Misconception,
-    Question,
-    AnswerOption,
-    QuizAttempt,
-    QuizAnswer,
-    ConceptScoreSnapshot,
-    ConfusionFlag,
-    Intervention,
-    ImprovementRecord,
-    InterventionRating,
-]:
+for model in apps.get_app_config("courses").get_models():
     admin.site.register(model)

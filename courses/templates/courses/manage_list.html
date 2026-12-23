@@ -1,0 +1,8 @@
+{% extends "courses/app.html" %}
+{% block title %}{{ kind|capfirst }}{% endblock %}
+{% block main %}
+<div class="head"><div><h1>{{ kind|capfirst }}</h1>{% if subject %}<p>{{ subject.name }}</p>{% endif %}</div><div class="actions">{% if needs_subject %}{% include "courses/_subject_picker.html" %}{% endif %}{% if subject or not needs_subject %}<a class="btn" href="{% url 'courses:manage_new' kind %}{% if subject %}?subject={{ subject.pk }}{% endif %}">Add {{ name }}</a>{% endif %}</div></div>
+<section class="card scroll"><table><thead><tr>{% for h in headings %}<th>{{ h }}</th>{% endfor %}<th><span class="sr">Actions</span></th></tr></thead><tbody>
+{% for r in rows %}<tr>{% for c in r.cells %}<td>{% if forloop.first %}<a href="{% url 'courses:manage_edit' kind r.pk %}{% if subject %}?subject={{ subject.pk }}{% endif %}">{{ c }}</a>{% elif c.year %}{{ c|date:"j M Y, H:i" }}{% else %}{{ c|default_if_none:"–" }}{% endif %}</td>{% endfor %}<td class="n">{% if r.review %}<a href="{{ r.review }}">{% if kind == "exams" %}Results{% else %}Mark{% endif %}</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="9" class="empty">Nothing here yet</td></tr>{% endfor %}</tbody></table></section>
+{% endblock %}

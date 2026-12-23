@@ -1,0 +1,6 @@
+{% extends "courses/app.html" %}
+{% block title %}Messages{% endblock %}
+{% block main %}
+<div class="head"><h1>Messages</h1></div>
+<section class="card"><ul class="rows">{% for t in threads %}<li><div class="split"><a href="{% url 'courses:conversation' t.subject.pk t.person.pk %}">{{ t.person }}</a><span class="small muted">{% if t.unread %}{{ t.unread }} unread, {% endif %}{% if t.last %}{{ t.last.sent_at|date:"j M, H:i" }}{% endif %}</span></div><p class="small soft">{% if t.last %}{{ t.last.body|truncatewords:20 }}{% else %}{{ t.subject.name }}{% endif %}</p></li>{% empty %}<li class="empty">Nobody to write to yet</li>{% endfor %}</ul></section>
+{% endblock %}

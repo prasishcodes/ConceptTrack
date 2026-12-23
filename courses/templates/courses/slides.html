@@ -1,0 +1,26 @@
+{% extends "courses/app.html" %}
+{% block title %}{{ material.title }}{% endblock %}
+{% block main %}
+{% url 'courses:material_file' material.pk as file %}
+<div class="head"><div><h1>{{ material.title }}</h1><p>{{ concept.name }}</p></div><div class="actions">{% if not material.is_video %}<a class="btn plain" href="{{ file }}" target="_blank">Open in a new tab</a>{% endif %}<button type="button" onclick="document.getElementById('prompt').showModal()">Move on</button></div></div>
+<div class="stack">
+{% if material.is_video %}<video class="viewer" id="video" controls preload="metadata" src="{{ file }}"></video>{% else %}<iframe class="viewer" src="{{ file }}" title="{{ material.title }}"></iframe>{% endif %}
+{% if others %}<section class="card"><h2>More on {{ concept.name }}</h2><ul class="rows">{% for m in others %}<li><a href="{% url 'courses:slides' m.pk %}">{{ m.title }}</a></li>{% endfor %}</ul></section>{% endif %}
+</div>
+<dialog id="prompt" aria-labelledby="prompt-title"><h2 id="prompt-title">Do you want to take a quiz?</h2><p>A short quiz on {{ concept.name }} shows what stuck. You can skip it and come back later.</p>
+<form method="post" class="actions">{% csrf_token %}<button name="action" value="TAKEN">Take the quiz</button><button class="plain" name="action" value="SKIPPED">Skip</button></form></dialog>
+{% endblock %}
+{% block scripts %}{% if material.is_video %}<script>
+(function () {
+  const video = document.getElementById("video"), token = document.querySelector("[name=csrfmiddlewaretoken]").value;
+  const save = () => {
+    const body = new FormData();
+    body.append("seconds", video.ended ? 0 : Math.floor(video.currentTime));
+    body.append("csrfmiddlewaretoken", token);
+    navigator.sendBeacon("{% url 'courses:video_progress' material.pk %}", body);
+  };
+  video.addEventListener("loadedmetadata", () => { video.currentTime = {{ resume_at }}; }, { once: true });
+  video.addEventListener("pause", save);
+  addEventListener("pagehide", () => { if (video.currentTime) save(); });
+})();
+</script>{% endif %}{% endblock %}

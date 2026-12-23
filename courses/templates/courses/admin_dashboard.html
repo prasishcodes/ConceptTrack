@@ -1,35 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>ConceptTrack — Admin Dashboard</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background: #fff; border-bottom: 1px solid #e2e8f0; }
-    main { max-width: 1000px; margin: 2rem auto; padding: 0 1.5rem; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.25rem; }
-  </style>
-</head>
-<body>
-  <header>
-    <strong>ConceptTrack — Administrator</strong>
-    <span>{{ request.user.username }} | <a href="{% url 'admin:index' %}">Django Admin</a></span>
-  </header>
-  <main>
-    <div class="card">
-      <h1>Administrator Dashboard</h1>
-      <p>Subjects: {{ subjects|length }} | Concepts: {{ concepts|length }}</p>
-    </div>
-    <div class="card">
-      <h2>Subjects</h2>
-      <ul>
-        {% for subject in subjects %}
-          <li>{{ subject.name }}</li>
-        {% empty %}
-          <li>No subjects yet. Add some in Django Admin.</li>
-        {% endfor %}
-      </ul>
-    </div>
-  </main>
-</body>
-</html>
+{% extends "courses/app.html" %}
+{% load concepts %}
+{% block title %}Overview{% endblock %}
+{% block main %}
+<div class="head"><h1>All subjects</h1><div class="actions"><a class="btn plain" href="{% url 'admin:accounts_user_add' %}">Add a user</a><a class="btn" href="{% url 'courses:manage_new' 'subjects' %}">Add a subject</a></div></div>
+<div class="stack">
+  <dl class="stats"><div><dt>Active students</dt><dd>{{ counts.students }}</dd></div><div><dt>Active teachers</dt><dd>{{ counts.teachers }}</dd></div><div><dt>Subjects without a teacher</dt><dd>{{ unassigned }}</dd></div></dl>
+  <section class="card scroll"><table>
+    <thead><tr><th>Subject</th><th>Teacher</th><th class="n">Students</th><th class="n">Concepts</th><th class="n">Interventions</th><th>Most confusing concept</th></tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      <td><a href="{% url 'courses:teacher_confusion_map' %}?subject={{ r.subject.pk }}">{{ r.subject.name }}</a></td>
+      <td>{% if r.subject.teacher %}{{ r.subject.teacher }}{% else %}<a href="{% url 'courses:manage_edit' 'subjects' r.subject.pk %}">Assign a teacher</a>{% endif %}</td>
+      <td class="n">{{ r.students }}</td><td class="n">{{ r.concepts }}</td><td class="n">{{ r.interventions }}</td>
+      <td>{% if r.worst %}{{ r.worst.concept.name }} <span class="tag {{ r.worst.band }}">{{ r.worst.band|band_label }}</span>{% else %}<span class="muted">No data</span>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="6" class="empty">No subjects yet</td></tr>{% endfor %}</tbody></table></section>
+</div>
+{% endblock %}

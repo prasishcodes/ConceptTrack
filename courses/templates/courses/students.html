@@ -1,0 +1,9 @@
+{% extends "courses/app.html" %}
+{% load concepts %}
+{% block title %}Students{% endblock %}
+{% block main %}
+<div class="head"><div><h1>Students</h1><p>{{ subject.name }}</p></div>{% include "courses/_subject_picker.html" %}</div>
+<section class="card scroll"><table><thead><tr><th>Student</th><th>Group</th><th class="n">Concepts</th><th class="n">Exams</th><th class="n">Assignments</th><th class="n">Overall</th><th class="n">Attendance</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="{% url 'courses:student_record' subject.pk r.enrolment.student_id %}">{{ r.enrolment.student }}</a></td><td>{{ r.enrolment.group.name|default:"–" }}</td><td class="n">{{ r.record.concepts|pct }}</td><td class="n">{{ r.record.exams|pct }}</td><td class="n">{{ r.record.assignments|pct }}</td><td class="n">{{ r.record.overall|pct }}</td><td class="n">{{ r.attendance|pct }}</td></tr>{% empty %}<tr><td colspan="7" class="empty">Nobody enrolled yet</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}

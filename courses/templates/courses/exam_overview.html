@@ -1,0 +1,8 @@
+{% extends "courses/app.html" %}
+{% load concepts %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block main %}
+<div class="head"><div><h1>{{ exam.title }}</h1><p>{{ exam.opens_at|date:"j M, H:i" }} to {{ exam.closes_at|date:"j M Y, H:i" }}, class average {{ average|pct }}</p></div></div>
+<div class="cols"><section class="card scroll"><h2>Students</h2><table><thead><tr><th>Student</th><th>Submitted</th><th class="n">Score</th></tr></thead><tbody>{% for a in attempts %}<tr><td>{{ a.student }}</td><td>{% if a.submitted_at %}{{ a.submitted_at|date:"j M, H:i" }}{% if a.is_late %} <span class="tag moderate">Late</span>{% endif %}{% else %}<span class="muted">Not submitted</span>{% endif %}</td><td class="n">{{ a.score|pct }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">Nobody has started yet</td></tr>{% endfor %}</tbody></table></section>
+<section class="card"><h2>By concept</h2><ul class="rows">{% for c in concepts %}<li><div class="split"><a href="{% url 'courses:concept_report' c.concept.pk %}">{{ c.concept.name }}</a><span class="num">{{ c.score|pct }}</span></div><div style="margin-top:4px">{% include "courses/_bar.html" with value=c.score band=c.band %}</div></li>{% empty %}<li class="empty">No results yet</li>{% endfor %}</ul></section></div>
+{% endblock %}

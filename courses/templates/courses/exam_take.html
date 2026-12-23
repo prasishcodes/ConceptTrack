@@ -1,0 +1,29 @@
+{% extends "courses/app.html" %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block main %}
+<div class="head"><h1>{{ exam.title }}</h1></div>
+<div class="timer"><span>{% if seconds_left %}Time left{% else %}Time is up. Submitting now marks the exam as late{% endif %}</span><span class="num" id="left" role="timer" data-seconds="{{ seconds_left }}"></span></div>
+<form method="post" id="exam" class="card" style="margin-top:24px">{% csrf_token %}{% for q in questions %}{% include "courses/_question.html" with number=forloop.counter %}{% endfor %}
+<div class="actions"><button>Submit exam</button><span class="small muted">Unanswered questions count as incorrect</span></div></form>
+{% endblock %}
+{% block scripts %}<script>
+(function () {
+  const form = document.getElementById("exam"), left = document.getElementById("left"), key = "exam-{{ attempt.pk }}";
+  // answers survive a reload or a lost connection on this device
+  const saved = JSON.parse(localStorage.getItem(key) || "{}");
+  for (const [name, value] of Object.entries(saved)) {
+    const option = form.querySelector(`input[name="${name}"][value="${value}"]`);
+    if (option) option.checked = true;
+  }
+  form.addEventListener("change", (e) => { saved[e.target.name] = e.target.value; localStorage.setItem(key, JSON.stringify(saved)); });
+  const seconds = Number(left.dataset.seconds), end = Date.now() + seconds * 1000;
+  if (!seconds) return;
+  const tick = () => {
+    const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+    left.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    if (!s) { clearInterval(timer); form.submit(); }
+  };
+  const timer = setInterval(tick, 1000);
+  tick();
+})();
+</script>{% endblock %}

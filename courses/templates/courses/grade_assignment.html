@@ -1,0 +1,10 @@
+{% extends "courses/app.html" %}
+{% block title %}{{ assignment.title }}{% endblock %}
+{% block main %}
+<div class="head"><div><h1>{{ assignment.title }}</h1><p>Due {{ assignment.due_at|date:"j M Y, H:i" }}, {{ assignment.max_marks }} marks</p></div></div>
+<div class="stack">{% for r in rows %}<section class="card" id="s{{ r.submission.pk }}"><div class="title"><h2>{{ r.submission.student }}</h2><span class="small muted">{{ r.submission.submitted_at|date:"j M, H:i" }}</span></div>
+{% if r.submission.text %}<p class="prose">{{ r.submission.text }}</p>{% endif %}{% if r.submission.file %}<p><a href="{% url 'courses:submission_file' r.submission.pk %}">Download file</a></p>{% endif %}
+<form method="post" class="fields" style="margin-top:16px">{% csrf_token %}<input type="hidden" name="submission" value="{{ r.submission.pk }}">{{ r.form.as_div }}<div class="actions"><button>Save marks</button></div></form></section>
+{% empty %}<p class="empty">No submissions yet</p>{% endfor %}
+{% if missing %}<section class="card"><h2>Not submitted</h2><p class="soft">{% for s in missing %}{{ s }}{% if not forloop.last %}, {% endif %}{% endfor %}</p></section>{% endif %}</div>
+{% endblock %}

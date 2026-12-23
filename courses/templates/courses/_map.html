@@ -1,0 +1,12 @@
+{% load concepts %}{% if map.nodes %}
+<div class="map-wrap"><div class="map" style="--w:{{ map.width|raw }};--h:{{ map.height|raw }}">
+  <svg aria-hidden="true"><defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 8 4 0 8z" fill="#667175"/></marker></defs>{% for d in map.lines %}<path class="link" d="{{ d }}" marker-end="url(#tip)"/>{% endfor %}</svg>
+  {% for n in map.nodes %}
+  <a class="node" style="--x:{{ n.x }};--y:{{ n.y }}" href="{% if user.role == 'student' %}{% url 'courses:student_concept_detail' n.concept.pk %}{% elif student %}{% url 'courses:concept_history' n.concept.pk %}?student={{ student.pk }}{% else %}{% url 'courses:concept_report' n.concept.pk %}{% endif %}">
+    <span class="name">{{ n.concept.name }}</span>
+    <span class="value">{% if n.at_risk %}<span class="risk" title="Depends on {{ n.at_risk|join:', ' }}">At risk<span class="sr"> because of {{ n.at_risk|join:", " }}</span></span>{% elif n.score is None %}<span>Not started</span>{% else %}<span>Score</span>{% endif %}<span class="num">{{ n.score|pct }}</span></span>
+    {% include "courses/_bar.html" with value=n.score band=n.band %}
+  </a>
+  {% endfor %}
+</div></div>
+{% else %}<p class="empty">No concepts in this subject yet</p>{% endif %}

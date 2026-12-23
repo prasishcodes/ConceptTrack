@@ -1,0 +1,17 @@
+{% extends "courses/app.html" %}
+{% load concepts %}
+{% block title %}{{ concept.name }}{% endblock %}
+{% block main %}
+<div class="head"><div><h1>{{ concept.name }}</h1><p>{{ concept.description }}</p></div><div class="actions"><a class="btn plain" href="{% url 'courses:concept_history' concept.pk %}">History</a><a class="btn" href="{% url 'courses:teacher_confusion_map' %}?subject={{ subject.pk }}&amp;concept={{ concept.pk }}#log">Log an intervention</a></div></div>
+<div class="stack">
+<dl class="stats"><div><dt>Confusion Index</dt><dd>{{ row.index|floatformat:0|default:"–" }}</dd></div><div><dt>Average score</dt><dd>{{ row.average|pct }}</dd></div><div><dt>Open flags</dt><dd>{{ row.flags }}</dd></div><div><dt>Quiz after slides, taken or skipped</dt><dd>{{ prompts.TAKEN|default:0 }} / {{ prompts.SKIPPED|default:0 }}</dd></div></dl>
+<div class="cols">
+<div class="stack">
+<section class="card scroll"><h2>Detected misconceptions</h2><table><thead><tr><th>Misconception</th><th class="n">Times chosen</th><th class="n">Students</th></tr></thead><tbody>{% for m in row.misconceptions %}<tr><td>{{ m.misconception.label }}{% if m.widespread %} <span class="tag high">Class-wide</span>{% endif %}<div class="small muted">{{ m.misconception.description }}</div></td><td class="n">{{ m.count }}</td><td class="n">{{ m.students }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">None detected</td></tr>{% endfor %}</tbody></table></section>
+<section class="card scroll"><h2>Students</h2><table><thead><tr><th>Student</th><th>Trend</th><th>Level</th><th class="n">Score</th></tr></thead><tbody>{% for s in students %}<tr><td><a href="{% url 'courses:concept_history' concept.pk %}?student={{ s.student.pk }}">{{ s.student }}</a></td><td>{{ s.snapshot.get_trend_display|default:"–" }}</td><td>{{ s.snapshot.get_recommended_difficulty_display|default:"–" }}</td><td class="n"><span class="tag {{ s.band }}">{{ s.snapshot.score|pct }}</span></td></tr>{% endfor %}</tbody></table></section>
+</div>
+<div class="stack">
+<section class="card"><h2>Open flags</h2><ul class="rows">{% for f in flags %}<li><p>{{ f.note|default:"No note" }}</p><p class="small muted">{{ f.student }}, {{ f.flagged_at|date:"j M" }}</p></li>{% empty %}<li class="empty">None</li>{% endfor %}</ul></section>
+<section class="card"><h2>Asked to the assistant</h2><ul class="rows">{% for q in questions %}<li><p>{{ q.question|truncatewords:30 }}</p><p class="small muted">{{ q.student }}{% if q.stars %}, rated {{ q.stars }} of 5{% endif %}</p></li>{% empty %}<li class="empty">No questions yet</li>{% endfor %}</ul></section>
+</div></div></div>
+{% endblock %}

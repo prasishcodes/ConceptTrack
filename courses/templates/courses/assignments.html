@@ -1,0 +1,9 @@
+{% extends "courses/app.html" %}
+{% load concepts %}
+{% block title %}Assignments{% endblock %}
+{% block main %}
+<div class="head"><h1>Assignments</h1>{% include "courses/_subject_picker.html" %}</div>
+<section class="card scroll"><table><thead><tr><th>Assignment</th><th>Due</th><th class="n">Status</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="{% url 'courses:assignment_detail' r.assignment.pk %}">{{ r.assignment.title }}</a></td><td>{{ r.assignment.due_at|date:"j M Y, H:i" }}</td><td class="n">{% if r.submission.marks is not None %}{{ r.submission.percent|pct }}{% elif r.submission %}Submitted{% elif r.assignment.due_at < now %}Missed{% else %}To do{% endif %}</td></tr>{% empty %}<tr><td colspan="3" class="empty">No assignments yet</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}

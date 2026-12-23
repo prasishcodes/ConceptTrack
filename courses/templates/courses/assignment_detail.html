@@ -1,0 +1,14 @@
+{% extends "courses/app.html" %}
+{% load concepts %}
+{% block title %}{{ assignment.title }}{% endblock %}
+{% block main %}
+<div class="head"><div><h1>{{ assignment.title }}</h1><p>Due {{ assignment.due_at|date:"j M Y, H:i" }}, {{ assignment.max_marks }} marks{% if assignment.concept %}, on <a href="{% url 'courses:student_concept_detail' assignment.concept_id %}">{{ assignment.concept.name }}</a>{% endif %}</p></div></div>
+<div class="stack">
+<section class="card"><p class="prose">{{ assignment.description }}</p></section>
+{% if submission %}<section class="card"><div class="title"><h2>Your submission</h2><span class="small muted">{{ submission.submitted_at|date:"j M Y, H:i" }}</span></div>
+{% if submission.marks is not None %}<p><span class="num">{{ submission.marks|floatformat }} of {{ assignment.max_marks }}</span></p>{% if submission.feedback %}<p class="prose">{{ submission.feedback }}</p>{% endif %}{% endif %}
+{% if submission.text %}<p class="prose soft">{{ submission.text }}</p>{% endif %}{% if submission.file %}<p><a href="{% url 'courses:submission_file' submission.pk %}">Download your file</a></p>{% endif %}</section>{% endif %}
+{% if is_open %}<form method="post" enctype="multipart/form-data" class="card fields">{% csrf_token %}{{ form.as_div }}<div class="actions"><button>{% if submission %}Replace submission{% else %}Submit{% endif %}</button></div></form>
+{% elif not submission %}<p class="empty">The deadline has passed</p>{% endif %}
+</div>
+{% endblock %}

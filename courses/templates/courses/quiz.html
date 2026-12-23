@@ -1,0 +1,11 @@
+{% extends "courses/app.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block main %}
+<div class="head"><div><h1>{{ concept.name }}</h1><p>{{ title }}, {{ questions|length }} question{{ questions|length|pluralize }}. The study assistant is off until you finish.</p></div></div>
+{% if questions %}
+<form method="post" class="card">{% csrf_token %}{% if level %}<input type="hidden" name="difficulty" value="{{ level }}">{% endif %}
+  {% for q in questions %}{% include "courses/_question.html" with number=forloop.counter required=True %}{% endfor %}
+  <div class="actions"><button>Submit answers</button><button class="plain" name="action" value="leave" formnovalidate>Leave without submitting</button></div>
+</form>
+{% else %}<p class="empty">There are no questions at this level yet. <a href="{% url 'courses:student_concept_detail' concept.pk %}">Back to {{ concept.name }}</a></p>{% endif %}
+{% endblock %}

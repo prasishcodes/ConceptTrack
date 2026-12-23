@@ -1,0 +1,13 @@
+{% extends "courses/app.html" %}
+{% block title %}Appointments{% endblock %}
+{% block main %}
+<div class="head"><h1>Appointments</h1></div>
+<div class="{% if form %}cols{% else %}stack{% endif %}">
+<section class="card"><ul class="rows">{% for a in rows %}<li><div class="split"><h3>{{ a.starts_at|date:"D j M Y, H:i" }}</h3><span class="tag {% if a.status == 'CONFIRMED' %}low{% elif a.status == 'REQUESTED' %}moderate{% endif %}">{{ a.get_status_display }}</span></div>
+<p class="soft">{{ a.concept.name }} with {% if user.role == "teacher" %}{{ a.student }}{% else %}{{ a.teacher }}{% endif %}{% if a.note %}: {{ a.note }}{% endif %}</p>
+{% if a.status == "REQUESTED" or a.status == "CONFIRMED" %}<form method="post" action="{% url 'courses:appointment_update' a.pk %}" class="actions" style="margin-top:8px">{% csrf_token %}
+{% if user.role == "teacher" and a.status == "REQUESTED" %}<button name="status" value="CONFIRMED">Confirm</button><button class="plain" name="status" value="DECLINED">Decline</button>
+{% else %}{% if user.role == "teacher" %}<button name="status" value="COMPLETED">Mark as held</button>{% endif %}<button class="plain" name="status" value="CANCELLED">Cancel</button>{% endif %}</form>{% endif %}</li>{% empty %}<li class="empty">No appointments yet</li>{% endfor %}</ul></section>
+{% if form %}<form method="post" class="card fields">{% csrf_token %}<h2>Book a session</h2>{{ form.as_div }}<div class="actions"><button>Request session</button></div></form>{% endif %}
+</div>
+{% endblock %}
