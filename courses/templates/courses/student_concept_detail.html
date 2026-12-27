@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ concept.name }} - ConceptTrack</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #111827; }
+    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem; background: #fff; }
+    .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .warn { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .progress-track { width: 100%; height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 0.35rem; }
+    .progress-fill { height: 100%; background: #2563eb; }
+    .q-block { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #f3f4f6; }
+    .feedback-ok { color: #047857; font-weight: 600; }
+    .feedback-bad { color: #b91c1c; font-weight: 600; }
+    button { background: #111827; color: #fff; border: none; padding: 0.55rem 1rem; border-radius: 7px; cursor: pointer; }
+    button.secondary { background: #4b5563; }
+  </style>
+</head>
+<body>
+  <p><a href="{% url 'courses:dashboard' %}">Back to Student Dashboard</a></p>
+  <h1>{{ concept.name }} <small style="color:#6b7280;">({{ concept.subject.name }})</small></h1>
+  <p>{{ concept.description }}</p>
+
+  <div class="card">
+    <h2>Prerequisite Readiness</h2>
+    {% if prereq_items %}
+      {% for item in prereq_items %}
+        <div style="margin-bottom: 0.75rem;">
+          <strong>{{ item.concept.name }}</strong>: {{ item.score|floatformat:1 }}%
+          {% if item.at_risk %}
+            <span class="badge warn">At Risk (less than 60%)</span>
+          {% else %}
+            <span class="badge ok">Ready</span>
+          {% endif %}
+          <div class="progress-track">
+            <div class="progress-fill" style="width: {{ item.score }}%;"></div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p style="color:#6b7280;">No prerequisite concepts required for this topic.</p>
+    {% endif %}
+    <p>
+      <strong>Latest Concept Score:</strong> {{ latest_score|floatformat:1 }}% |
+      <strong>Recommended Difficulty:</strong> {{ recommended_difficulty }}
+    </p>
+  </div>
+
+  {% if quiz_result %}
+    <div class="card">
+      <h2>Quiz Result: {{ quiz_result.score|floatformat:1 }}% ({{ quiz_result.correct_count }}/{{ quiz_result.total_count }})</h2>
+      {% if quiz_result.detected_misconceptions %}
+        <p class="feedback-bad">Detected Misconceptions:</p>
+        <ul>
+          {% for m in quiz_result.detected_misconceptions %}
+            <li><strong>{{ m.label }}</strong>{% if m.description %} — {{ m.description }}{% endif %}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% for item in quiz_result.details %}
+        <div class="q-block">
+          <p><strong>Q{{ forloop.counter }}:</strong> {{ item.question.prompt }}</p>
+          {% if item.is_correct %}
+            <p class="feedback-ok">Correct ({{ item.selected.text }})</p>
+          {% else %}
+            <p class="feedback-bad">
+              Your answer: {{ item.selected.text|default:"No option selected" }} |
+              Correct answer: {{ item.correct_option.text }}
+            </p>
+            {% if item.selected and item.selected.misconception %}
+              <p style="color:#92400e;">Misconception tag: {{ item.selected.misconception.label }}</p>
+            {% endif %}
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <h2>Diagnostic Concept Quiz</h2>
+    <form method="get" style="margin-bottom: 1rem;">
+      <label for="difficulty">Difficulty:</label>
+      <select id="difficulty" name="difficulty" onchange="this.form.submit()">
+        {% for val, label in difficulty_choices %}
+          <option value="{{ val }}" {% if selected_difficulty == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </form>
+
+    {% if questions %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="submit_quiz" />
+        <input type="hidden" name="difficulty" value="{{ selected_difficulty }}" />
+        {% for q in questions %}
+          <div class="q-block">
+            <p><strong>{{ forloop.counter }}. [{{ q.get_difficulty_display }}]</strong> {{ q.prompt }}</p>
+            {% for opt in q.options.all %}
+              <label style="display:block; margin: 0.25rem 0;">
+                <input type="radio" name="question_{{ q.id }}" value="{{ opt.id }}" required />
+                {{ opt.text }}
+              </label>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        <button type="submit">Submit Quiz</button>
+      </form>
+    {% else %}
+      <p style="color:#6b7280;">No questions available for {{ selected_difficulty }} yet. Try switching difficulty above.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Flag Concept as Confusing</h2>
+    {% if flag_saved %}
+      <p class="feedback-ok">Your confusion flag has been recorded for your teacher.</p>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="flag_confusion" />
+      <input
+        type="text"
+        name="note"
+        placeholder="What part feels unclear? (optional)"
+        style="width: 65%; padding: 0.45rem; border: 1px solid #d1d5db; border-radius: 6px;"
+      />
+      <button type="submit" class="secondary">Flag Confusion</button>
+    </form>
+  </div>
+</body>
+</html>

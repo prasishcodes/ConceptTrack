@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class Confusion Map - ConceptTrack</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; color: #111827; }
+    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem; background: #fff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+    th, td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid #f3f4f6; font-size: 0.92rem; }
+    .badge { display: inline-block; padding: 0.18rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .high { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    button { background: #111827; color: #fff; border: none; padding: 0.5rem 0.95rem; border-radius: 7px; cursor: pointer; }
+    input[type="text"], textarea, select { width: 100%; padding: 0.45rem; border: 1px solid #d1d5db; border-radius: 6px; margin-top: 0.25rem; margin-bottom: 0.75rem; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <p><a href="{% url 'courses:dashboard' %}">Back to Dashboard</a></p>
+  <h1>Teacher Class Confusion Map</h1>
+  <p style="color:#4b5563;">Prioritize concepts with unresolved student flags, low scores, and frequent misconceptions.</p>
+
+  {% if message %}
+    <div class="card" style="border-color:#a7f3d0; background:#ecfdf5; color:#065f46;">
+      {{ message }}
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <h2>Concept Confusion Overview</h2>
+    {% if concept_rows %}
+      <table>
+        <thead>
+          <tr>
+            <th>Concept</th>
+            <th>Subject</th>
+            <th>Avg Latest Score</th>
+            <th>Open Flags</th>
+            <th>Top Misconception</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in concept_rows %}
+            <tr>
+              <td><strong>{{ row.concept.name }}</strong></td>
+              <td>{{ row.concept.subject.name }}</td>
+              <td>
+                {% if row.avg_score is not None %}
+                  {{ row.avg_score|floatformat:1 }}%
+                {% else %}
+                  <span style="color:#9ca3af;">No attempts</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if row.open_flags > 0 %}
+                  <span class="badge high">{{ row.open_flags }} open</span>
+                {% else %}
+                  <span class="badge ok">0 open</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if row.top_misconception %}
+                  {{ row.top_misconception.label }} ({{ row.top_misconception_count }})
+                {% else %}
+                  <span style="color:#9ca3af;">None yet</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p style="color:#6b7280;">No concepts found for your subjects.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Log a Teacher Intervention</h2>
+    <form method="post">
+      {% csrf_token %}
+      <label for="concept_id">Concept</label>
+      <select id="concept_id" name="concept_id" required>
+        {% for row in concept_rows %}
+          <option value="{{ row.concept.id }}">{{ row.concept.name }} ({{ row.concept.subject.name }})</option>
+        {% endfor %}
+      </select>
+
+      <label for="intervention_type">Intervention Type</label>
+      <input id="intervention_type" type="text" name="intervention_type" value="Clarification & Follow-Up" required />
+
+      <label for="clarification_notes">Clarification Notes</label>
+      <textarea id="clarification_notes" name="clarification_notes" rows="3" placeholder="Summarize what you clarified or assigned..." required></textarea>
+
+      <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.85rem;">
+        <input type="checkbox" name="resolve_flags" checked />
+        Mark open confusion flags on this concept as resolved
+      </label>
+
+      <button type="submit">Save Intervention</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Before / After Intervention Impact</h2>
+    {% if improvements %}
+      <table>
+        <thead>
+          <tr>
+            <th>Concept</th>
+            <th>Student</th>
+            <th>Intervention</th>
+            <th>Before</th>
+            <th>After</th>
+            <th>Delta</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rec in improvements %}
+            <tr>
+              <td>{{ rec.intervention.concept.name }}</td>
+              <td>{{ rec.student.username }}</td>
+              <td>{{ rec.intervention.intervention_type }}</td>
+              <td>{{ rec.before_score|floatformat:1 }}%</td>
+              <td>{{ rec.after_score|floatformat:1 }}%</td>
+              <td>
+                <span class="badge {% if rec.score_delta >= 0 %}ok{% else %}high{% endif %}">
+                  {% if rec.score_delta >= 0 %}+{% endif %}{{ rec.score_delta }}%
+                </span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p style="color:#6b7280;">No improvement records logged yet.</p>
+    {% endif %}
+  </div>
+</body>
+</html>
